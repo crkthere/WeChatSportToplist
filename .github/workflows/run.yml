@@ -57,4 +57,6 @@ jobs:
           totag=${totag:-NO}
           open_get_weather=${open_get_weather:-False}
           area=${area:-NO}
-          python3 main.py ${user} ${passwd} ${skey} ${sckey} ${position} ${corpid} ${corpsecret} ${agentid} ${touser} ${toparty} ${totag} ${open_get_weather} ${area}
+          test_step='${{ secrets.TEST_STEP }}'
+          test_step=${test_step:-NO}
+          python3 main.py ${user} ${passwd} ${skey} ${sckey} ${position} ${corpid} ${corpsecret} ${agentid} ${touser} ${toparty} ${totag} ${open_get_weather} ${area} ${test_step}
