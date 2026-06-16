@@ -14,7 +14,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: github.event.repository.owner.id == github.event.sender.id
+    # schedule 事件的 sender 不是仓库所有者，需单独放行定时任务
+    if: github.event_name == 'schedule' || github.event.repository.owner.id == github.event.sender.id
 
     steps:
       - name: Checkout codes
@@ -27,11 +28,11 @@ jobs:
       - name: 初始化Python
         uses: actions/setup-python@v2
         with:
-          python-version: 3.8
+          python-version: '3.9'
           
       - name: 开始
         run: |
-          pip3 install requests
+          pip3 install -r requirements.txt
           user='${{ secrets.USER }}'
           passwd='${{ secrets.PWD }}'
           skey='${{ secrets.SKEY }}'
@@ -45,4 +46,15 @@ jobs:
           totag='${{ secrets.TOTAG }}'
           open_get_weather='${{ secrets.OPEN_GET_WEATHER }}'
           area='${{ secrets.AREA }}'
+          skey=${skey:-NO}
+          sckey=${sckey:-NO}
+          position=${position:-false}
+          corpid=${corpid:-NO}
+          corpsecret=${corpsecret:-NO}
+          agentid=${agentid:-NO}
+          touser=${touser:-NO}
+          toparty=${toparty:-NO}
+          totag=${totag:-NO}
+          open_get_weather=${open_get_weather:-False}
+          area=${area:-NO}
           python3 main.py ${user} ${passwd} ${skey} ${sckey} ${position} ${corpid} ${corpsecret} ${agentid} ${touser} ${toparty} ${totag} ${open_get_weather} ${area}

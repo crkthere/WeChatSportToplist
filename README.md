@@ -20,9 +20,25 @@
 
 - 原理就是使用action持续部署，达到每天定时更新的目的。如果不会使用，请查看[官方文档](https://docs.github.com/cn/actions)
 
+### 零、快速部署（推荐）
+
+1. 确认本仓库已 Fork 到你自己的 GitHub 账号（当前仓库：`crkthere/WeChatSportToplist`）
+2. 打开 **Settings → Secrets and variables → Actions → New repository secret**
+3. 至少配置以下两个必填项：
+
+| Secret | 说明 |
+| ------ | ---- |
+| `USER` | 小米运动手机号（仅支持小米运动注册手机号，不是小米账号） |
+| `PWD` | 小米运动登录密码 |
+
+4. 打开 **Actions** 页，选择 **行万里路**，点击 **Run workflow** 手动测试
+5. 查看运行日志，出现 `修改步数` 且返回成功即部署完成；之后会自动按 cron 定时执行
+
+> 不使用企业微信、天气降步、随机 cron 时，其它 Secret 可不填；工作流会为缺失项自动使用默认值。
+
 ### 一、设置账号密码
 
-- 按着如下表格将参数填入main.py
+- 在 GitHub 仓库 **Settings → Secrets and variables → Actions** 中配置以下变量（**不要**把密码写进 `main.py`）
 
 | Secrets |  格式  |
 | -------- | ----- |
@@ -39,7 +55,7 @@
 | TOTAG |   指定接收消息的标签，标签ID列表，多个接收者用”&#166;”分隔，最多支持100个。当touser为”@all”时填写”@all”，如果没有，填写**NO**|
 | OPEN_GET_WEATHER |   开启根据地区天气情况降低步数**False**关闭,**True**开启|
 | AREA |   设置获取天气的地区（上面开启后必填）如：**北京**，当**OPEN_GET_WEATHER**为**False**时填写**NO**|
-| PAT |   此处**PAT**需要申请，值为github token，教程详见：https://www.jianshu.com/p/bb82b3ad1d11 ,需要repo和workflow权限,此项必填，避免git push的权限错误。 |
+| PAT |   用于随机更新 cron，需申请 GitHub Token（`repo` + `workflow` 权限）。**仅在使用随机 cron 功能时必填**，否则可不填 |
 
 ### 二、自定义启动时间多账户(用不上请忽略)
 
