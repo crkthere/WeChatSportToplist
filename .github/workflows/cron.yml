@@ -1,18 +1,23 @@
 name: Random Cron
+
+# 关联的「行万里路」已关闭，此工作流一并停用
 on:
-  workflow_run:
-    workflows: ["行万里路"]
-    types:
-      - completed
+  workflow_dispatch:
+  # workflow_run:
+  #   workflows: ["行万里路"]
+  #   types:
+  #     - completed
+
 jobs:
   repo-sync:
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    if: github.event.workflow_run.conclusion == 'success'
+    if: false
+
     steps:
       - uses: actions/checkout@v2
         with:
-          token: ${{ secrets.PAT }} #此处PAT需要申请，需要repo和workflow权限
+          token: ${{ secrets.PAT }}
       - name: random cron
         run: |
           sed -i -E "s/(- cron: ')[0-9]+( [^[:space:]]+ \* \* \*')/\1$(($RANDOM % 10))\2/g" .github/workflows/run.yml
