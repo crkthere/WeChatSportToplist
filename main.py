@@ -31,6 +31,9 @@ area = sys.argv[13]
 
 # 以下如果看不懂直接默认就行只需改上面
 
+def is_enabled(value):
+    return str(value).strip().lower() in ("true", "1", "yes", "on")
+
 # 系数K查询到天气后降低步数比率，如查询得到设置地区为多云天气就会在随机后的步数乘0.9作为最终修改提交的步数
 K_dict = {"多云": 0.9, "阴": 0.8, "小雨": 0.7, "中雨": 0.5, "大雨": 0.4, "暴雨": 0.3, "大暴雨": 0.2, "特大暴雨": 0.2}
 
@@ -96,7 +99,7 @@ def getBeijinTime():
     type = ""
     hea = {'User-Agent': 'Mozilla/5.0'}
     url = r'http://time1909.beijing-time.org/time.asp'
-    if open_get_weather:
+    if is_enabled(open_get_weather):
         getWeather()
     r = requests.get(url=url, headers=hea)
     if r.status_code == 200:
@@ -315,42 +318,36 @@ def push_wx(desp=""):
         response = requests.get(server_url, params=params).text
         print(response)
 
-"""
-# 企业微信
 def get_access_token():
     urls = base_url + 'corpid=' + corpid + '&corpsecret=' + corpsecret
     resp = requests.get(urls).json()
     access_token = resp['access_token']
     return access_token
-"""
 
 def run(msg):
-    if position:
-        data = {
-            "touser": touser,
-            "toparty": toparty,
-            "totag": totag,
-            "msgtype": "text",
-            "agentid": agentid,
-            "text": {
-                "content": "【小米运动步数修改】\n" + msg
-            },
-            "safe": 0,
-            "enable_id_trans": 0,
-            "enable_duplicate_check": 0,
-            "duplicate_check_interval": 1800
-        }
-        """
-        data = json.dumps(data)
-        req_urls = req_url + get_access_token()
-        resp = requests.post(url=req_urls, data=data).text
-        """
-
-        # print(resp)
-        # print(data)
-        # return resp
-    else:
+    if not is_enabled(position):
         return
+    if corpid == "NO" or corpsecret == "NO" or agentid == "NO":
+        print("企业微信推送未配置完整，已跳过")
+        return
+    data = {
+        "touser": touser,
+        "toparty": toparty,
+        "totag": totag,
+        "msgtype": "text",
+        "agentid": int(agentid),
+        "text": {
+            "content": "【小米运动步数修改】\n" + msg
+        },
+        "safe": 0,
+        "enable_id_trans": 0,
+        "enable_duplicate_check": 0,
+        "duplicate_check_interval": 1800
+    }
+    data = json.dumps(data)
+    req_urls = req_url + get_access_token()
+    resp = requests.post(url=req_urls, data=data).text
+    print(resp)
 
 def main_handler(event, context):
     getBeijinTime()
