@@ -1,21 +1,19 @@
 name: 行万里路
 
+# 工作流已关闭。恢复步骤：
+# 1. 取消下方 schedule / watch / workflow_dispatch 的注释
+# 2. 删除 jobs.build.if 中的 false &&
 on:
-  #push:
-  #  branches: [ main ]
-  #pull_request:
-  #  branches: [ main ]
-  schedule:
-    - cron: '1 0,2,5,7,9,11,13 * * *'
-  watch:
-    types: started
   workflow_dispatch:
+  # schedule:
+  #   - cron: '6 0,2,5,7,9,11,13 * * *'
+  # watch:
+  #   types: started
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    # schedule 事件的 sender 不是仓库所有者，需单独放行定时任务
-    if: github.event_name == 'schedule' || github.event.repository.owner.id == github.event.sender.id
+    if: false
 
     steps:
       - name: Checkout codes
@@ -57,4 +55,6 @@ jobs:
           totag=${totag:-NO}
           open_get_weather=${open_get_weather:-False}
           area=${area:-NO}
-          python3 main.py ${user} ${passwd} ${skey} ${sckey} ${position} ${corpid} ${corpsecret} ${agentid} ${touser} ${toparty} ${totag} ${open_get_weather} ${area}
+          test_step='${{ secrets.TEST_STEP }}'
+          test_step=${test_step:-NO}
+          python3 main.py ${user} ${passwd} ${skey} ${sckey} ${position} ${corpid} ${corpsecret} ${agentid} ${touser} ${toparty} ${totag} ${open_get_weather} ${area} ${test_step}
